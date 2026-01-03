@@ -1,0 +1,25 @@
+<h2>Events</h2>
+
+<p>
+  <a href="/">Dashboard</a> |
+  <a href="/events/test">Create test event</a> |
+  <a href="/logout">Logout</a>
+</p>
+
+<table border="1" cellpadding="6" cellspacing="0">
+  <tr>
+    <th>ID</th>
+    <th>Type</th>
+    <th>Message</th>
+    <th>Time (UTC)</th>
+  </tr>
+
+  {% for e in events %}
+  <tr>
+    <td>{{ e.id }}</td>
+    <td>{{ e.event_type }}</td>
+    <td>{{ e.message or "" }}</td>
+    <td>{{ e.created_at }}</td>
+  </tr>
+  {% endfor %}
+</table>
