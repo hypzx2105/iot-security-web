@@ -8,6 +8,12 @@ from app.models import Event, Photo
 from flask import request, abort
 from werkzeug.utils import secure_filename
 from datetime import datetime
+from app.pubnub_client import get_pubnub
+from flask import jsonify
+from app.models import Event, Photo
+
+
+
 
 
 main = Blueprint("main", __name__)
@@ -81,3 +87,36 @@ def api_upload():
     db.session.commit()
 
     return {"ok": True, "filename": filename}
+
+@main.route("/api/device/command", methods=["POST"])
+@login_required
+def send_command():
+    data = request.get_json(force=True)
+    cmd = data.get("command")
+
+    if cmd not in ["ARM", "DISARM", "TAKE_PHOTO", "SIREN_ON", "SIREN_OFF"]:
+        return {"ok": False, "error": "Invalid command"}, 400
+
+    device_id = os.getenv("DEVICE_ID", "pi01")
+    channel = f"vigil_cmd_{device_id}"
+
+    pubnub = get_pubnub()
+    pubnub.publish().channel(channel).message({"command": cmd}).sync()
+
+    return {"ok": True, "sent": cmd}
+
+@main.route("/api/events/latest")
+def api_events_latest():
+    events = Event.query.order_by(Event.created_at.desc()).limit(20).all()
+    return {
+        "events": [
+            {
+                "id": e.id,
+                "event_type": e.event_type,
+                "message": e.message,
+                "created_at": e.created_at.isoformat()
+            }
+            for e in events
+        ]
+    }
+
