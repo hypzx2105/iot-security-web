@@ -1,4 +1,15 @@
+# Python
 venv/
 __pycache__/
-*.pyc
+
+# Env
 .env
+
+# Local DB
+instance/
+
+# Uploads
+uploads/
+
+# Test files
+test.jpg
