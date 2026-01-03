@@ -3,7 +3,7 @@ from flask_login import login_user, logout_user, UserMixin
 
 auth = Blueprint("auth", __name__)
 
-# Usuario dummy por ahora
+
 class User(UserMixin):
     id = 1
 
