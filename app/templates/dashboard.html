@@ -1,3 +1,32 @@
-<h2>Security Dashboard</h2>
+<h1>Security Dashboard</h1>
 <p>System online</p>
-<a href="/logout">Logout</a>
+
+<button onclick="sendCmd('ARM')">ARM</button>
+<button onclick="sendCmd('DISARM')">DISARM</button>
+<button onclick="sendCmd('TAKE_PHOTO')">TAKE PHOTO</button>
+
+<div id="events"></div>
+
+<script>
+async function refreshEvents() {
+  const r = await fetch("/api/events/latest");
+  const data = await r.json();
+  const el = document.getElementById("events");
+  el.innerHTML = data.map(e => `<div>[${e.created_at}] <b>${e.event_type}</b> - ${e.message}</div>`).join("");
+}
+setInterval(refreshEvents, 2000);
+refreshEvents();
+</script>
+
+
+<script>
+async function sendCmd(cmd) {
+  const res = await fetch("/api/device/command", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({command: cmd})
+  });
+  const data = await res.json();
+  alert(JSON.stringify(data));
+}
+</script>
