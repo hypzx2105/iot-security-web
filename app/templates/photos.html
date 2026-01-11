@@ -12,7 +12,7 @@
   {% for p in photos %}
     <div style="margin-bottom: 16px;">
       <div>{{ p.created_at }} — {{ p.filename }}</div>
-      <img src="/uploads/{{ p.filename }}?t={{ read_token }}"
+      <img src="/uploads/{{ p.filename }}">
      style="max-width: 600px; border: 1px solid #ccc;" />
 
     </div>

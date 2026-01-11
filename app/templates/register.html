@@ -1,28 +1,72 @@
-<!doctype html>
-<html>
-  <body>
-    <h2>Register</h2>
+{% extends "base.html" %}
+{% block title %}Register • Vigil{% endblock %}
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <ul>
-          {% for category, msg in messages %}
-            <li><strong>{{ category }}:</strong> {{ msg }}</li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-    {% endwith %}
+{% block body %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-9 col-lg-6">
+      <div class="v-card p-4 p-md-5">
 
-    <form method="POST">
-      <div>
-        <input name="email" type="email" placeholder="Email" required />
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <i class="bi bi-shield-check" style="font-size:2.0rem; color: var(--v-accent);"></i>
+          <div>
+            <div class="fw-semibold" style="font-size:1.45rem; line-height:1;">Vigil</div>
+            <div class="v-muted" style="font-size:.9rem;">Create account</div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <div class="v-muted">Get started</div>
+            <h3 class="mb-0">Create your account</h3>
+          </div>
+          <div class="v-chip"><i class="bi bi-person-plus"></i> New</div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              {% if category == 'error' %}
+                <div class="alert alert-danger mb-3">
+                  {{ msg }}
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label v-muted">Email</label>
+            <div class="input-group">
+              <span class="input-group-text bg-transparent text-white border-0">
+                <i class="bi bi-envelope"></i>
+              </span>
+              <input class="form-control" name="email" type="email" placeholder="you@domain.com" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label v-muted">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-transparent text-white border-0">
+                <i class="bi bi-key"></i>
+              </span>
+              <input class="form-control" name="password" type="password" minlength="8" placeholder="Minimum 8 characters" required>
+            </div>
+            <div class="form-text text-white-50">Tip: use a passphrase.</div>
+          </div>
+
+          <button class="btn btn-vigil w-100 py-2" type="submit">
+            <i class="bi bi-shield-plus me-2"></i> Create account
+          </button>
+
+          <div class="text-center mt-3 v-muted">
+            Already have an account? <a href="/login" class="text-white">Login</a>
+          </div>
+        </form>
       </div>
-      <div>
-        <input name="password" type="password" placeholder="Password (min 8)" required />
-      </div>
-      <button type="submit">Create account</button>
-    </form>
-
-    <p>You already have an account? <a href="/login">Login</a></p>
-  </body>
-</html>
+    </div>
+  </div>
+</div>
+{% endblock %}
