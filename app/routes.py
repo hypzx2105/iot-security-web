@@ -129,7 +129,7 @@ def api_upload():
     save_path = os.path.join(folder, filename)
     f.save(save_path)
 
-   
+       
     p = Photo(filename=filename)
     db.session.add(p)
 
