@@ -1,10 +1,10 @@
+from dotenv import load_dotenv
+load_dotenv()  
+
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from config import Config
-from dotenv import load_dotenv
-load_dotenv()
-
 
 db = SQLAlchemy()
 login_manager = LoginManager()
@@ -19,11 +19,15 @@ def create_app():
 
     from app.routes import main
     from app.auth import auth
-
     app.register_blueprint(main)
     app.register_blueprint(auth)
 
+    
     with app.app_context():
         db.create_all()
+
+    
+    from app.pubnub_listener import start_pubnub_listener
+    start_pubnub_listener(app)
 
     return app
