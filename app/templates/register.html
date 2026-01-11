@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+  <body>
+    <h2>Register</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul>
+          {% for category, msg in messages %}
+            <li><strong>{{ category }}:</strong> {{ msg }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <div>
+        <input name="email" type="email" placeholder="Email" required />
+      </div>
+      <div>
+        <input name="password" type="password" placeholder="Password (min 8)" required />
+      </div>
+      <button type="submit">Create account</button>
+    </form>
+
+    <p>You already have an account? <a href="/login">Login</a></p>
+  </body>
+</html>
