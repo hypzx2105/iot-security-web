@@ -231,7 +231,7 @@ def api_events_latest():
     )
     return jsonify({
         "events": [
-            {
+            {  
                 "id": e.id,
                 "event_type": e.event_type,
                 "message": e.message,
