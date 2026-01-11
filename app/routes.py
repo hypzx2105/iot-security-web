@@ -122,7 +122,7 @@ def photos():
 @main.route("/uploads/<path:filename>")
 @login_required
 def uploaded_file(filename):
-    # Only allow if photo belongs to user's authorized device(s)
+    # Only allow if photo belongs to user's authorized device
     device_ids = _require_user_has_devices()
     p = Photo.query.filter_by(filename=filename).first()
     if not p or p.device_id not in device_ids:
@@ -135,7 +135,7 @@ def uploaded_file(filename):
 @main.route("/api/upload", methods=["POST"])
 def api_upload():
     # Device uploads photo here:
-    # Header: X-Upload-Token: <UPLOAD_TOKEN>
+    # Header: X-Upload-Token: 
     token = request.headers.get("X-Upload-Token")
     if token != _upload_token():
         abort(401)
@@ -204,14 +204,14 @@ def send_command():
     if cmd not in ["ARM", "DISARM", "TAKE_PHOTO", "SIREN_ON", "SIREN_OFF"]:
         return jsonify({"ok": False, "error": "Invalid command"}), 400
 
-    # For now: send command to the first allowed device
+    
     d = Device.query.get(device_ids[0])
     channel = f"vigil_cmd_{d.device_code}"
 
     pubnub = get_pubnub()
     pubnub.publish().channel(channel).message({"command": cmd}).sync()
 
-    # Log command in DB for demo/audit
+    
     e = Event(event_type="command_sent", message=cmd, device_id=d.id)
     db.session.add(e)
     db.session.commit()

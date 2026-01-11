@@ -10,13 +10,7 @@ auth = Blueprint("auth", __name__)
 
 
 def _ensure_first_user_admin_and_device(user: User) -> None:
-    """
-    Student-friendly setup:
-    - If this is the first user in the database:
-      - make them admin
-      - create/find device pi01
-      - assign device to them
-    """
+   
     try:
         total_users = User.query.count()
     except Exception:

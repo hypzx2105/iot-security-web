@@ -18,9 +18,9 @@ if not (PUB_KEY and SUB_KEY and SECRET):
 cmd_ch = f"vigil_cmd_{DEVICE_ID}"
 evt_ch = f"vigil_evt_{DEVICE_ID}"
 
-# UUIDs (manténlos iguales a los que usas en tus clientes)
-device_uuid = f"device-{DEVICE_ID}"   # Pi usa: pnconfig.uuid = f"device-{DEVICE_ID}"
-web_uuid = "web-backend"              # tu backend
+
+device_uuid = f"device-{DEVICE_ID}"   
+web_uuid = "web-backend"              
 
 pn = PNConfiguration()
 pn.publish_key = PUB_KEY
@@ -30,19 +30,15 @@ pn.uuid = "token-generator"
 
 pubnub = PubNub(pn)
 
-TTL_MINUTES = 60 * 24 * 7  # 7 días (ajusta a gusto)
+TTL_MINUTES = 60 * 24 * 7  
 
-# Token para el Pi:
-# - READ en cmd (recibir comandos)
-# - WRITE en evt (publicar eventos)
+
 device_channels = [
     Channel.id(cmd_ch).read(),
     Channel.id(evt_ch).write(),
 ]
 
-# Token para el backend web:
-# - WRITE en cmd (enviar comandos)
-# - READ en evt (recibir eventos)
+
 web_channels = [
     Channel.id(cmd_ch).write(),
     Channel.id(evt_ch).read(),

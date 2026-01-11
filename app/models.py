@@ -5,7 +5,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from app import db
 
-# User <-> Device permissions (many-to-many)
+
 user_devices = db.Table(
     "user_devices",
     db.Column("user_id", db.Integer, db.ForeignKey("user.id"), primary_key=True),
@@ -21,7 +21,7 @@ class User(UserMixin, db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
 
-    # optional, useful for demo/admin actions (student-friendly)
+    
     is_admin = db.Column(db.Boolean, default=False, nullable=False)
 
     devices = db.relationship("Device", secondary=user_devices, back_populates="users")
@@ -36,7 +36,7 @@ class User(UserMixin, db.Model):
 class Device(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
-    # This matches your Pi config like "pi01"
+    
     device_code = db.Column(db.String(64), unique=True, nullable=False)
     name = db.Column(db.String(120), nullable=False, default="My Storage")
 
