@@ -1,17 +1,23 @@
 import os
 
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-
 class Config:
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret")
-    SQLALCHEMY_DATABASE_URI = "sqlite:///iot.db"
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
-
-   
-    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", os.path.join(BASE_DIR, "uploads"))
+    FLASK_ENV = os.getenv("FLASK_ENV", "production")
+    SECRET_KEY = os.getenv("SECRET_KEY", "dev")
 
     
-    UPLOAD_TOKEN = os.getenv("UPLOAD_TOKEN", "change_me_token")
-    READ_TOKEN = os.getenv("READ_TOKEN", "read_token_change_me")
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///iot.db")
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    MAX_CONTENT_LENGTH = 10 * 1024 * 1024  
+    
+    READ_TOKEN = os.getenv("READ_TOKEN", "read_token_change_me")
+    UPLOAD_TOKEN = os.getenv("UPLOAD_TOKEN", "change_me_token")
+
+   
+    PUBNUB_PUBLISH_KEY = os.getenv("PUBNUB_PUBLISH_KEY")
+    PUBNUB_SUBSCRIBE_KEY = os.getenv("PUBNUB_SUBSCRIBE_KEY")
+    PUBNUB_SECRET_KEY = os.getenv("PUBNUB_SECRET_KEY")
+
+    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "/var/www/iot-security-web/uploads")
+    MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "10"))
+    DEVICE_ID = os.getenv("DEVICE_ID", "pi01")
+
