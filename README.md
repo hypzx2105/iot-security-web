@@ -1,222 +1,57 @@
-# Vigil – IoT Security Monitoring System
+# Vigil
 
-![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-Backend-000000?logo=flask&logoColor=white)
-![PubNub](https://img.shields.io/badge/PubNub-Realtime-4A90E2?logo=pubnub&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-Cloud-FF9900?logo=amazonaws&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-336791?logo=postgresql&logoColor=white)
-![Nginx](https://img.shields.io/badge/Nginx-Reverse%20Proxy-009639?logo=nginx&logoColor=white)
+Vigil is a small home security system I built on my own for the IoT Development module in third year at DkIT. A Raspberry Pi with a motion sensor, a camera and a buzzer watches a room, and this Flask web app on AWS shows what is happening in real time. When the Pi detects motion it sounds the alarm, takes photos and sends them to the server, and from the dashboard you can arm or disarm it from anywhere.
 
-Vigil is an IoT-based security monitoring system developed as part of the IoT Development CA  
-(Year 3, BSc (Honours) in Computing in Software Development).
+This repository is the web side. The code that runs on the Raspberry Pi is in [iot-security-device](https://github.com/hypzx2105/iot-security-device). During the project the app was live at vigil.website.
 
-The project integrates a Raspberry Pi–based motion detection device with a cloud-hosted Flask web application.  
-Real-time communication between the device and the web application is handled using PubNub, enabling secure monitoring, alerts, and remote control through a web dashboard.
+![Vigil dashboard](docs/dashboard.png)
 
-##Website link
+## How it works
 
-https://vigil.website/login
+![System architecture](docs/system-architecture.png)
 
----
+The Pi never accepts incoming connections, everything goes out from it. Photos are sent to the Flask API over HTTPS with an upload token, and events like motion_detected are published to a PubNub channel. The server listens on that channel, saves the events in PostgreSQL and the dashboard asks for the latest ones every few seconds. When you press ARM or DISARM the server publishes the command on a second channel that only the Pi is subscribed to.
 
-## Project Overview
+| Part | What I used |
+|---|---|
+| Web app | Python, Flask, Flask-Login, SQLAlchemy, Jinja2 templates, Bootstrap |
+| Real time messaging | PubNub with Access Manager (PAM) tokens |
+| Database | PostgreSQL on AWS RDS |
+| Hosting | AWS EC2 with Ubuntu, Gunicorn, Nginx as reverse proxy, HTTPS with Let's Encrypt, systemd service |
+| Device | Raspberry Pi 4, PIR sensor, Pi camera module, buzzer with a 2N2222 transistor |
 
-The system is composed of:
+## Security
 
-- A Raspberry Pi acting as the IoT security device
-- A Flask web application deployed on AWS
-- A PostgreSQL database for persistent storage
-- PubNub as the real-time messaging layer
+Since it is a security product I tried to make the system itself hard to abuse. Each user only sees the events and photos of the devices linked to their account. Photos are not public files, the /uploads route checks that you are logged in and that the photo belongs to one of your devices before it sends the image.
 
-When motion is detected, the IoT device automatically captures images, uploads them securely to the backend, and publishes events that are displayed on the web dashboard in near real time.  
-Users can arm or disarm the system remotely through the dashboard.
+The device endpoints (/api/upload and /api/device/heartbeat) need the X-Upload-Token header. Uploads are limited in size and file type, and the file names go through secure_filename before they are saved. On PubNub the Pi gets a PAM token that only lets it read its own command channel and write to its own event channel, I generate those tokens with scripts_gen_tokens.py.
 
----
+Passwords are hashed with Werkzeug, and there is also a small JSON API (/api/auth/login and /api/auth/me) that uses JWT tokens that expire. All the secrets, like the database URL, PubNub keys and tokens, come from environment variables and the .env file is ignored by git.
 
-## Technologies Used
+## Screenshots
 
-### Backend and Web Application
-- Python 3
-- Flask
-- Flask-Login
-- SQLAlchemy ORM
-- Gunicorn
-- Nginx (reverse proxy)
+![Login page](docs/login.png)
 
-### IoT and Communication
-- Raspberry Pi
-- PIR motion sensor (GPIO)
-- Raspberry Pi camera module
-- PubNub Publish/Subscribe
-- PubNub Access Manager (PAM)
+The screenshots are from a local run with test events.
 
-### Database and Cloud
-- PostgreSQL
-- AWS RDS
-- AWS EC2
-- Custom domain with HTTPS (Let’s Encrypt)
+## Running it locally
 
-### Frontend
-- HTML5 (Jinja2 templates)
-- CSS (custom styles)
-- Bootstrap Icons (CDN)
-- JavaScript (Fetch API and polling for near real-time updates)
+You need Python 3. Without a DATABASE_URL the app uses a local SQLite file, so you don't need PostgreSQL to try it.
 
----
+```
+git clone https://github.com/hypzx2105/iot-security-web.git
+cd iot-security-web
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+python run.py
+```
 
-## System Architecture
+Fill in your own values in .env first and set UPLOAD_FOLDER to a folder on your machine. Then go to http://localhost:5000/register. The first account you create becomes the admin and is linked to the device pi01. The dashboard works without PubNub keys, but you need them for the live events and the ARM and DISARM buttons.
 
-The system architecture consists of four main components:
+## References
 
-1. IoT Device (Raspberry Pi)
-2. Web Server (Flask application running on AWS EC2)
-3. Database (PostgreSQL hosted on AWS RDS)
-4. PubNub Real-Time Messaging Layer
+UI inspiration from [this Dribbble shot](https://dribbble.com/shots/25719600-Smart-Home-Management-Mobile-Apps), the diagram was made with [draw.io](https://app.diagrams.net/). I also used the [PubNub](https://www.pubnub.com/docs), [Flask](https://flask.palletsprojects.com/) and [AWS](https://docs.aws.amazon.com/) documentation and [Bootstrap Icons](https://icons.getbootstrap.com/).
 
-The diagram below illustrates the architecture and the flow of data through the system.
-
-![System Architecture Diagram](docs/system-architecture.png)
-
----
-
-## Data Flow Summary
-
-- The Raspberry Pi detects motion using a PIR sensor
-- The device captures photos automatically using the camera module
-- Photos are uploaded to the Flask backend using HTTPS and a secure upload token
-- The device publishes motion and status events to PubNub event channels
-- The Flask backend listens for events and stores relevant data in PostgreSQL
-- The web dashboard retrieves and displays events and photos
-- User commands (ARM / DISARM) are sent from the dashboard to the device through PubNub command channels
-
----
-
-## Deployment
-
-The web application is deployed on AWS with the following configuration:
-
-- Ubuntu-based AWS EC2 instance
-- Nginx used as a reverse proxy
-- Gunicorn used as the WSGI application server
-- PostgreSQL database hosted on AWS RDS
-- Custom domain secured with HTTPS using Let’s Encrypt
-
-The application is configured as a systemd service to ensure it starts automatically and remains available after server reboots.
-
----
-
-## PubNub Integration
-
-PubNub is used to facilitate real-time communication between the IoT device and the backend.
-
-- Each device is identified using a unique `DEVICE_ID`
-- Separate PubNub channels are used for:
-  - Device command messages
-  - Device event messages
-- The IoT device subscribes only to its assigned command channel
-- The backend publishes commands and subscribes to event channels
-- PubNub Access Manager (PAM) tokens restrict publish and subscribe permissions
-- All PubNub communication is encrypted using TLS
-
----
-
-## Security Implementation
-
-Security was a core consideration throughout the design of the system.
-
-### IoT Device Security
-- The Raspberry Pi exposes no inbound network ports
-- Communication is outbound-only
-- Sensitive configuration values are stored in environment variables
-- Each device is bound to a unique device identifier
-
-### Communication Security
-- PubNub messaging is encrypted using TLS
-- Publish and subscribe permissions are restricted using PAM tokens
-- HTTP endpoints require token-based authentication
-
-### Web Server Security
-- HTTPS enforced across the entire application
-- Flask-Login used for authenticated user sessions
-- Protected routes require login
-- Gunicorn runs behind Nginx as a reverse proxy
-- Environment variables used for secrets and credentials
-
-### Database Security
-- PostgreSQL hosted on AWS RDS
-- Database credentials stored in environment variables
-- Database access restricted to the EC2 instance
-- AWS RDS provides encryption at rest
-
-### Data in Transit and at Rest
-- HTTPS for all web traffic
-- TLS encryption for PubNub communication
-- User passwords are securely hashed before storage
-- Uploaded images are protected and require access tokens
-
----
-
-## Prototype Features
-
-- Motion detection using a PIR sensor
-- Automatic photo capture on motion
-- Secure image upload to the backend
-- Live event feed on the web dashboard
-- Intruder alert notifications
-- Remote ARM and DISARM functionality
-- Device heartbeat monitoring
-- User authentication and session management
-
----
-
-## Version Control
-
-Git was used throughout development to track progress.  
-Commits follow clear and descriptive messages aligned with best practices, reflecting logical development steps such as:
-
-- Initial backend setup
-- Authentication and authorization
-- PubNub integration
-- IoT device communication
-- Security improvements
-- User interface enhancements
-- Deployment configuration
-
----
-
-## IoT Device Setup (Summary)
-
-- Raspberry Pi running Python 3
-- PIR sensor and camera module connected via GPIO
-- Device script reads configuration from environment variables
-- Publishes events and uploads images securely
-- Subscribes to PubNub command channels
-- Designed to run continuously for motion monitoring
-
----
-
-## References and Acknowledgements
-
-UI design inspiration:  
-https://dribbble.com/shots/25719600-Smart-Home-Management-Mobile-Apps
-
-System architecture diagram tool:  
-https://app.diagrams.net/
-
-PubNub documentation:  
-https://www.pubnub.com/docs
-
-Flask documentation:  
-https://flask.palletsprojects.com/
-
-AWS EC2 and RDS documentation:  
-https://docs.aws.amazon.com/
-
-Bootstrap Icons (CDN usage):  
-https://icons.getbootstrap.com/
-
-Additional implementation references:
-- Stack Overflow discussions
-- Official library documentation
-
-Some implementation patterns (such as JWT-based authentication and CDN usage) were informed by prior academic projects completed in earlier modules and adapted for this system.
+Iker Arza, DkIT, BSc in Computing in Software Development
