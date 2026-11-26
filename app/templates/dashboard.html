@@ -4,7 +4,17 @@
 {% set type_names = {
   "motion_detected": "Motion detected",
   "photo_uploaded": "Photo uploaded",
+  "photos_uploaded": "Photos uploaded",
   "command_sent": "Command sent",
+  "cmd_ack": "Command received",
+  "cmd_rejected": "Command rejected",
+  "armed": "Alarm state",
+  "siren": "Siren",
+  "online": "Device online",
+  "status": "Status",
+  "motion_ignored": "Motion ignored",
+  "capture_cancelled": "Capture cancelled",
+  "error": "Error",
   "device_heartbeat": "Heartbeat",
 } %}
 
@@ -12,7 +22,7 @@
 <header class="v-header mb-4">
   <div class="container d-flex align-items-center justify-content-between flex-wrap">
     <div class="d-flex align-items-center flex-wrap">
-      <a class="v-brand me-4 py-3" href="/"><i class="bi bi-shield-lock"></i> Vigil</a>
+      <a class="v-brand me-4 py-3" href="/"><img src="/static/icons/logo.svg" alt=""> Vigil</a>
 
       <ul class="nav v-tabs" id="dashTabs" role="tablist">
         <li class="nav-item" role="presentation">
@@ -165,22 +175,29 @@
         <div class="col-lg-4">
           <div class="v-panel">
             <div class="v-panel-header">
-              <h2>Latest photos</h2>
-              {% if photos %}<a href="#photos" class="small" onclick="openTab('photos')">View all</a>{% endif %}
+              <h2>Latest capture</h2>
+              {% if photos %}<a href="#photos" class="small" onclick="openTab('photos')">All photos</a>{% endif %}
             </div>
             <div class="v-panel-body">
               {% if photos|length == 0 %}
                 <div class="v-empty"><i class="bi bi-camera"></i>No photos yet. The camera takes photos when motion is detected while the alarm is armed.</div>
               {% else %}
+                {% set latest = photos[0] %}
+                <a href="/uploads/{{ latest.filename }}" target="_blank" class="v-capture d-block mb-2">
+                  <img alt="Latest photo" src="/uploads/{{ latest.filename }}">
+                  <span class="v-capture-info">{{ devices[0].device_code if devices else "" }} &middot; <span data-ts="{{ latest.created_at.isoformat() }}">{{ latest.created_at }}</span></span>
+                </a>
+                {% if photos|length > 1 %}
                 <div class="row g-2">
-                  {% for p in photos[:4] %}
-                    <div class="col-6">
+                  {% for p in photos[1:4] %}
+                    <div class="col-4">
                       <a href="/uploads/{{ p.filename }}" target="_blank">
                         <img class="v-photo" alt="Photo from {{ p.created_at }}" src="/uploads/{{ p.filename }}">
                       </a>
                     </div>
                   {% endfor %}
                 </div>
+                {% endif %}
               {% endif %}
             </div>
           </div>
