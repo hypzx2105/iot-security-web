@@ -69,6 +69,10 @@ def dashboard():
     recent_photos = []
     connected = False
     last_seen_iso = None
+    last_motion_iso = None
+    armed = False
+    motion_today = 0
+    photos_today = 0
 
     if device_ids:
         recent_events = (
@@ -94,29 +98,59 @@ def dashboard():
             last_seen_iso = hb.created_at.isoformat()
             connected = hb.created_at >= (datetime.utcnow() - timedelta(seconds=60))
 
+        # armed or not comes from the last ARM/DISARM that was sent
+        last_cmd = (
+            Event.query.filter(
+                Event.device_id.in_(device_ids),
+                Event.event_type == "command_sent",
+                Event.message.in_(["ARM", "DISARM"]),
+            )
+            .order_by(Event.created_at.desc())
+            .first()
+        )
+        armed = bool(last_cmd and last_cmd.message == "ARM")
+
+        last_motion = (
+            Event.query.filter(Event.device_id.in_(device_ids), Event.event_type == "motion_detected")
+            .order_by(Event.created_at.desc())
+            .first()
+        )
+        if last_motion:
+            last_motion_iso = last_motion.created_at.isoformat()
+
+        midnight = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+        motion_today = Event.query.filter(
+            Event.device_id.in_(device_ids),
+            Event.event_type == "motion_detected",
+            Event.created_at >= midnight,
+        ).count()
+        photos_today = Photo.query.filter(Photo.device_id.in_(device_ids), Photo.created_at >= midnight).count()
+
     return render_template(
         "dashboard.html",
         events=recent_events,
         photos=recent_photos,
         connected=connected,
         last_seen=last_seen_iso,
+        last_motion=last_motion_iso,
+        armed=armed,
+        motion_today=motion_today,
+        photos_today=photos_today,
+        devices=current_user.devices,
     )
 
 
+# the old separate pages now open the matching tab on the dashboard
 @main.route("/events")
 @login_required
 def events():
-    device_ids = _require_user_has_devices()
-    items = Event.query.filter(Event.device_id.in_(device_ids)).order_by(Event.created_at.desc()).all()
-    return render_template("events.html", events=items)
+    return redirect(url_for("main.dashboard") + "#events")
 
 
 @main.route("/photos")
 @login_required
 def photos():
-    device_ids = _require_user_has_devices()
-    items = Photo.query.filter(Photo.device_id.in_(device_ids)).order_by(Photo.created_at.desc()).all()
-    return render_template("photos.html", photos=items)
+    return redirect(url_for("main.dashboard") + "#photos")
 
 
 @main.route("/uploads/<path:filename>")
@@ -223,20 +257,29 @@ def send_command():
 @login_required
 def api_events_latest():
     device_ids = _require_user_has_devices()
-    events = (
-        Event.query.filter(Event.device_id.in_(device_ids))
+
+    query = Event.query.filter(Event.device_id.in_(device_ids))
+    # ?heartbeats=0 leaves out the heartbeats so they don't fill the list
+    if request.args.get("heartbeats") == "0":
+        query = query.filter(Event.event_type != "device_heartbeat")
+    events = query.order_by(Event.created_at.desc()).limit(20).all()
+
+    hb = (
+        Event.query.filter(Event.device_id.in_(device_ids), Event.event_type == "device_heartbeat")
         .order_by(Event.created_at.desc())
-        .limit(20)
-        .all()
+        .first()
     )
+
     return jsonify({
         "events": [
-            {    
+            {
                 "id": e.id,
                 "event_type": e.event_type,
                 "message": e.message,
                 "created_at": e.created_at.isoformat(),
             }
             for e in events
-        ]
+        ],
+        "last_seen": hb.created_at.isoformat() if hb else None,
+        "connected": bool(hb and hb.created_at >= datetime.utcnow() - timedelta(seconds=60)),
     })

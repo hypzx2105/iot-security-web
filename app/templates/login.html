@@ -1,87 +1,45 @@
 {% extends "base.html" %}
-{% block title %}Login • Vigil{% endblock %}
+{% block title %}Sign in • Vigil{% endblock %}
 
 {% block body %}
-<div class="container py-5">
-  <div class="row align-items-center g-4">
-    <div class="col-lg-6">
-      <div class="pe-lg-5">
-        <div class="d-inline-flex align-items-center gap-3 mb-3">
-          <i class="bi bi-shield-check" style="font-size:2.2rem; color: var(--v-accent);"></i>
-          <div>
-            <div class="fw-semibold" style="font-size:1.6rem; line-height:1;">Vigil</div>
-            <div class="v-muted" style="font-size:.95rem;">Security</div>
-          </div>
-        </div>
+<div class="v-auth px-3">
+  <div class="text-center mb-4">
+    <div class="v-brand justify-content-center fs-4"><i class="bi bi-shield-lock"></i> Vigil</div>
+    <div class="v-muted mt-1">Home security dashboard</div>
+  </div>
 
-        <h1 class="display-5 fw-semibold mb-3">Secure monitoring for small spaces.</h1>
-        <p class="v-muted fs-5 mb-4">
-          Motion detection, instant alerts, and photo evidence. All in one simple dashboard.
-        </p>
+  <div class="v-panel">
+    <div class="v-panel-body p-4">
+      <h1 class="h5 mb-3">Sign in</h1>
 
-        <div class="d-flex gap-2 flex-wrap">
-          <span class="v-chip ok"><i class="bi bi-wifi"></i> Connected</span>
-          <span class="v-chip"><i class="bi bi-camera-video"></i> Camera ready</span>
-          <span class="v-chip warn"><i class="bi bi-bell"></i> Real-time events</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="col-lg-6">
-      <div class="v-card p-4 p-md-5">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <div>
-            <div class="v-muted">Welcome back</div>
-            <h3 class="mb-0">Sign in</h3>
-          </div>
-          <div class="v-chip"><i class="bi bi-lock"></i> Encrypted</div>
-        </div>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
-            {% for category, msg in messages %}
-              {% if category == 'error' %}
-                <div class="alert alert-danger mb-3">
-                  {{ msg }}
-                </div>
-              {% endif %}
-            {% endfor %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, msg in messages %}
+          {% if category == 'error' %}
+            <div class="alert alert-danger py-2">{{ msg }}</div>
           {% endif %}
-        {% endwith %}
+        {% endfor %}
+      {% endwith %}
 
-        <form method="POST">
-          <input type="hidden" name="next" value="{{ next or '' }}">
+      <form method="POST">
+        <input type="hidden" name="next" value="{{ next or '' }}">
 
-          <div class="mb-3">
-            <label class="form-label v-muted">Email</label>
-            <div class="input-group">
-              <span class="input-group-text bg-transparent text-white border-0">
-                <i class="bi bi-envelope"></i>
-              </span>
-              <input class="form-control" name="email" type="email" placeholder="you@domain.com" required>
-            </div>
-          </div>
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-control" id="email" name="email" type="email" autocomplete="email" required>
+        </div>
 
-          <div class="mb-3">
-            <label class="form-label v-muted">Password</label>
-            <div class="input-group">
-              <span class="input-group-text bg-transparent text-white border-0">
-                <i class="bi bi-key"></i>
-              </span>
-              <input class="form-control" name="password" type="password" placeholder="••••••••" required>
-            </div>
-          </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
 
-          <button class="btn btn-vigil w-100 py-2" type="submit">
-            <i class="bi bi-box-arrow-in-right me-2"></i> Login
-          </button>
-
-          <div class="text-center mt-3 v-muted">
-            New here? <a href="/register" class="text-white">Create an account</a>
-          </div>
-        </form>
-      </div>
+        <button class="btn btn-primary w-100" type="submit">Sign in</button>
+      </form>
     </div>
   </div>
+
+  <p class="text-center v-muted mt-3">
+    No account yet? <a href="/register">Create one</a>
+  </p>
 </div>
 {% endblock %}
