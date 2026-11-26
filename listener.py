@@ -5,7 +5,8 @@ from datetime import datetime
 from dotenv import load_dotenv
 
 from app import create_app, db
-from app.models import Event
+from app.models import Event, Device
+from app.pubnub_listener import format_message
 from app.pubnub_client import get_pubnub
 
 from pubnub.callbacks import SubscribeCallback
@@ -31,8 +32,7 @@ class EventListener(SubscribeCallback):
         payload = m.get("payload") or {}
         ts = m.get("ts")
 
-     
-        msg_text = f"device={device_id} payload={payload}"
+        msg_text = format_message(device_id, payload)
 
         
         created_at = None
@@ -43,7 +43,11 @@ class EventListener(SubscribeCallback):
                 created_at = None
 
         with app.app_context():
-            e = Event(event_type=event_type, message=msg_text)
+            device = Device.query.filter_by(device_code=device_id).first()
+            if not device:
+                print("Unknown device, event skipped:", device_id)
+                return
+            e = Event(event_type=event_type, message=msg_text, device_id=device.id)
             if created_at:
                 e.created_at = created_at
             db.session.add(e)
