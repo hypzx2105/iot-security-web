@@ -20,6 +20,12 @@ The Pi never accepts incoming connections, everything goes out from it. Photos a
 | Hosting | AWS EC2 with Ubuntu, Gunicorn, Nginx as reverse proxy, HTTPS with Let's Encrypt, systemd service |
 | Device | Raspberry Pi 4, PIR sensor, Pi camera module, buzzer with a 2N2222 transistor |
 
+## Hardware
+
+![Wiring diagram](docs/wiring-diagram.png)
+
+The PIR sensor is on GPIO17 and the buzzer is driven from GPIO18 through a 2N2222 transistor, because the buzzer needs more current than a GPIO pin can give. The camera module uses the CSI port. The wiring diagram was made in Fritzing.
+
 ## Security
 
 Since it is a security product I tried to make the system itself hard to abuse. Each user only sees the events and photos of the devices linked to their account. Photos are not public files, the /uploads route checks that you are logged in and that the photo belongs to one of your devices before it sends the image.
@@ -30,10 +36,11 @@ Passwords are hashed with Werkzeug, and there is also a small JSON API (/api/aut
 
 ## Screenshots
 
+![Photos taken by the camera](docs/photos.png)
 ![Event log](docs/events.png)
 ![Login page](docs/login.png)
 
-The screenshots are from a local run with test events.
+The screenshots are from a local run with test events. The photos in them are sample photos from Pexels uploaded through the same /api/upload endpoint the Pi uses.
 
 ## Running it locally
 
