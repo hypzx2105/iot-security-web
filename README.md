@@ -30,6 +30,7 @@ Passwords are hashed with Werkzeug, and there is also a small JSON API (/api/aut
 
 ## Screenshots
 
+![Event log](docs/events.png)
 ![Login page](docs/login.png)
 
 The screenshots are from a local run with test events.
@@ -52,6 +53,6 @@ Fill in your own values in .env first and set UPLOAD_FOLDER to a folder on your 
 
 ## References
 
-UI inspiration from [this Dribbble shot](https://dribbble.com/shots/25719600-Smart-Home-Management-Mobile-Apps), the diagram was made with [draw.io](https://app.diagrams.net/). I also used the [PubNub](https://www.pubnub.com/docs), [Flask](https://flask.palletsprojects.com/) and [AWS](https://docs.aws.amazon.com/) documentation and [Bootstrap Icons](https://icons.getbootstrap.com/).
+The diagram was made with [draw.io](https://app.diagrams.net/). I also used the [PubNub](https://www.pubnub.com/docs), [Flask](https://flask.palletsprojects.com/) and [AWS](https://docs.aws.amazon.com/) documentation and [Bootstrap Icons](https://icons.getbootstrap.com/).
 
 Iker Arza, DkIT, BSc in Computing in Software Development
